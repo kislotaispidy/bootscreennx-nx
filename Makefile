@@ -41,6 +41,8 @@ TARGET		:=	bootscreennx
 BUILD		:=	build
 APP_TITLE	:=	bootscreennx
 APP_AUTHOR	:=	vystoria
+# Bumping the version only changes a compiler flag, and make does not track flags:
+# run `make clean` first, or the old version string stays inside the already-built objects.
 APP_VERSION	:=	0.3.1
 SOURCES		:=	src nx
 DATA		:=	data
