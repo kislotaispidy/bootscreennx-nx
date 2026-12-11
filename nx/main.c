@@ -311,6 +311,7 @@ int main(int argc, char **argv) {
         if (made_default) printf("Created default config: %s\n", CONFIG_PATH);
         else if (!cf)     printf("Could not read %s\n", CONFIG_PATH);
         if (problems)     printf("Config problems:\n%s\n", log);
+        printf("\nhekate: Options > Auto Boot > emuMMC, Boot time delay = 3 (otherwise the logo only flashes).\n");
         printf("\n[A] generate bootlogo     [+] exit\n\n%s\n", status);
         consoleUpdate(NULL);
 
