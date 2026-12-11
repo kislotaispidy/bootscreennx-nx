@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ref</title>
+<link rel="stylesheet" href="assets/font/PerfectDOSVGA437Win.css">
+<link rel="stylesheet" href="assets/css/reset.css">
+<link rel="stylesheet" href="assets/css/core.css">
+</head><body>
+<span class="load">&nbsp;</span>
+<form id="settings">
+<fieldset id="options">
+<select name="firmware"><option value="8.0.1" selected="selected">8.0.1</option><option value="18.1.0">18.1.0</option><option value="20.5.0">20.5.0</option></select>
+<select name="emmc"><option value="No">None</option><option value="32G" selected="selected">32GB</option><option value="64G">64GB</option></select>
+<select name="sd"><option value="Unknown">Unknown</option><option value="No">None</option><option value="128G" selected="selected">128GB</option><option value="512G">512GB</option></select>
+<select name="logoOptions"><option value="noLogo">No Logo</option><option value="energyStar" selected="selected">Energy Star Logo</option><option value="energyStarAtmosphere">Energy Star Atmosphere</option><option value="atmosphere">Atmosphere Logo</option></select>
+<input placeholder="Firmware Name" type="text" name="type" val="." style="display: none;" />
+<input placeholder="Copyright Info" type="text" name="typecopyright" val="." style="display: none;" />
+<select name="type"><option value="atmosphere" selected="selected">Atmosphere</option><option value="reinx">ReiNX</option><option value="rajnx">RajNX</option><option value="sxos">SX OS</option><option value="custom">Custom</option></select>
+</fieldset>
+<fieldset id="otheroptions"><p>
+<input type="checkbox" class="filled-in" id="hold" name="hold" checked="checked" />
+<select name="onboot"><option value="VOL DOWN" selected="selected">VOL DOWN</option><option value="VOL UP">VOL UP</option><option value="L">L</option></select>
+<select name="firstTime"><option value="now">now</option><option value="boot" selected="selected">on boot</option></select>
+<input type="text" name="boottool" val="." style="display: none;" />
+<select name="boottool"><option value="hekate" selected="selected">Hekate</option><option value="bootloader">Bootloader</option><option value="custom"><em>Custom</em></option></select>
+</p></fieldset>
+</form>
+<canvas width="1280" height="720" id="bootPreview"></canvas>
+<canvas width="1280" height="720" id="scaledCanvas"></canvas>
+<a id="downloadPNG" class="button secondary">Download PNG</a>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/core.js"></script>
+</body></html>

@@ -1,0 +1,62 @@
+/*
+ * bootscreennx-nx : pure-C renderer (no libnx / no libc beyond stdio+string).
+ * Draws the same "old school BIOS" screen as the bootscreennx web generator
+ * (assets/js/core.js) and writes it as a Hekate bootlogo (32-bit BMP, rotated 90 deg CCW).
+ */
+#pragma once
+#include <stdint.h>
+#include <stdio.h>
+
+#define BSNX_W 1280
+#define BSNX_H 720
+
+enum { BSNX_LOGO_NONE = 0, BSNX_LOGO_ENERGY_STAR, BSNX_LOGO_ENERGY_STAR_ATMOSPHERE, BSNX_LOGO_ATMOSPHERE };
+
+/* Every string is drawn exactly as given. '_' toggles white/gray like in the web tool. */
+typedef struct {
+    char cfw_name[48];        /* "Atmosphere"                       (line 1, top-left) */
+    char cfw_version[24];     /* "1.9.5" -> line 1 becomes "Atmosphere 1.9.5"; empty = not shown        */
+    char copyright_holder[48];/* "Team ReSwitched"                   (line 2)           */
+    char copyright_year[8];   /* "2019"                                                  */
+    char product[40];         /* "Nintendo Switch" / "... Lite" / "... OLED" -> "<product> (ver 8.0.1)" */
+    char firmware[24];        /* "8.0.1"                                                 */
+    char cpu[48];             /* "Nvidia Tegra X1 SoC"          -> "Main Processor : ..." */
+    char memory_test[24];     /* "65920K OK"                                             */
+    char emmc[16];            /* "32G" / "No"   -> "... 32G Internal Storage"           */
+    char sd[16];              /* "128G" / "Unknown" / "No" -> "... 128G SD Card"        */
+    char secondary_master[48];/* "None" or e.g. "emuMMC (partition)"                     */
+    char secondary_slave[48]; /* "None"                                                  */
+    int  show_serial;         /* draw "Serial Number : ..." under the detect lines       */
+    char serial[24];
+    char extra[4][64];        /* up to 4 free text lines under the detect lines (empty = skipped) */
+    uint32_t text_color;      /* 0xAARRGGBB of normal text. Default = VGA light gray (attribute 07h) */
+    char model_code[16];      /* "HAC-001-01" / "HDH-001" / "HEG-001"                    */
+    char soc_code[12];        /* "T210" (Erista) / "T210B01" (Mariko)                    */
+    char build_date[12];      /* "MM/DD/YY" of the moment the picture is made            */
+    char board_line[72];      /* "Nintendo HEG-001 BIOS Revision 23.5.0", drawn under the copyright line; empty = skipped */
+    char bios_id[72];         /* "12/10/26-T210B01-HEG001-23.5.0-00", bottom line Award style; empty = skipped */
+    int  vga_logo;            /* 1 = recolour the pure #0000FF/#FFFF00/#00FF00 pixels of the logos to VGA bright blue/yellow/green */
+    int  board_line_set, bios_id_set;   /* set when config.ini gave a value: compose() then leaves it alone */
+    int  side_logo;           /* BSNX_LOGO_*                                             */
+    int  hold_enabled;        /* draw the "Hold ... to enter ..." line                   */
+    char hold_key[24];        /* "VOL DOWN"                                              */
+    char hold_timing[16];     /* "on boot" / "now"                                       */
+    char bootloader[24];      /* "Hekate"                                                */
+} bsnx_info;
+
+/* Fills in the web tool's defaults (Atmosphere, 8.0.1, 32G, 128G, Energy Star, Hold VOL DOWN on boot to enter Hekate). */
+void bsnx_info_defaults(bsnx_info *i);
+/* cfw: "atmosphere" | "reinx" | "rajnx" | "sxos" -> sets cfw_name + copyright_holder. Returns 0 on success, -1 if unknown. */
+int  bsnx_apply_cfw_preset(bsnx_info *i, const char *cfw);
+/* "none" | "energystar" | "energystar_atmosphere" | "atmosphere" -> BSNX_LOGO_*, or -1 */
+int  bsnx_logo_from_name(const char *name);
+
+/* Builds board_line and bios_id from model_code / soc_code / build_date / firmware (unless set from config). */
+void bsnx_compose_lines(bsnx_info *i);
+
+/* Draw the unrotated 1280x720 picture. fb must hold BSNX_W*BSNX_H pixels, format 0xAARRGGBB. */
+void bsnx_render(const bsnx_info *info, uint32_t *fb);
+
+/* Write fb as Hekate bootlogo: rotated 90 deg CCW (=> 720x1280), 32-bit BGRA, bottom-up, 54-byte header.
+ * Streams row by row, needs only a 2.8 KB scratch buffer. Returns 0 on success. */
+int  bsnx_write_bootlogo_bmp(FILE *f, const uint32_t *fb);

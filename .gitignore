@@ -1,0 +1,7 @@
+build/
+*.nro
+*.elf
+*.nacp
+bsnx_cli
+config_test
+test/reference/out/

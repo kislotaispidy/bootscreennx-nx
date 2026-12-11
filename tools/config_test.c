@@ -1,0 +1,62 @@
+/* Host test for src/config.c */
+#include "../src/config.h"
+#include <assert.h>
+#include <string.h>
+#include <stdlib.h>
+int main(void) {
+    char out[256] = "sdmc:/bootloader/bootlogo.bmp", log[512];
+    bsnx_info a, b;
+
+    /* 1. The shipped default config must change nothing (incl. the "(on boot | now)" hint). */
+    bsnx_info_defaults(&a); bsnx_info_defaults(&b);
+    FILE *f = fmemopen((void *)BSNX_DEFAULT_CONFIG, strlen(BSNX_DEFAULT_CONFIG), "r");
+    int p = bsnx_config_apply(f, &a, out, sizeof out, log, sizeof log); fclose(f);
+    assert(p == 0);
+    assert(memcmp(&a, &b, sizeof a) == 0);
+    assert(!strcmp(out, "sdmc:/bootloader/bootlogo.bmp"));
+
+    /* 2. Overrides, order dependence, comments, spaces, bad lines. */
+    const char *txt =
+        "# comment\n; also comment\n\n"
+        "cfw = sxos\n  name =  My_BIOS_x \nhold = 0\nlogo=atmosphere\nemmc = 64G\nsd=512G\nfirmware=21.0.0\n"
+        "output = sdmc:/switch/x.bmp\nbogus=1\nlogo = nope\nnoequals\ncfw=zzz\n";
+    bsnx_info_defaults(&a);
+    f = fmemopen((void *)txt, strlen(txt), "r");
+    p = bsnx_config_apply(f, &a, out, sizeof out, log, sizeof log); fclose(f);
+    assert(p == 4);
+    assert(!strcmp(a.copyright_holder, "Team Xecuter"));
+    assert(!strcmp(a.cfw_name, "My_BIOS_x"));
+    assert(a.hold_enabled == 0 && a.side_logo == BSNX_LOGO_ATMOSPHERE);
+    assert(!strcmp(a.emmc, "64G") && !strcmp(a.sd, "512G") && !strcmp(a.firmware, "21.0.0"));
+    assert(!strcmp(out, "sdmc:/switch/x.bmp"));
+    assert(strstr(log, "unknown key: bogus") && strstr(log, "unknown logo: nope") && strstr(log, "line without '='") && strstr(log, "unknown cfw: zzz"));
+    /* 3. New personalisation keys */
+    const char *t3 = "version = 1.9.5\nproduct = Nintendo Switch OLED\ncpu = Nvidia Tegra X1+ SoC\nsecondary_master = emuMMC (partition)\n"
+                     "secondary_slave=USB\nshow_serial=1\nline1 = Owner : Umar\nline4=last\n";
+    bsnx_info_defaults(&a);
+    f = fmemopen((void *)t3, strlen(t3), "r");
+    p = bsnx_config_apply(f, &a, out, sizeof out, log, sizeof log); fclose(f);
+    assert(p == 0);
+    assert(!strcmp(a.cfw_version, "1.9.5") && !strcmp(a.product, "Nintendo Switch OLED") && !strcmp(a.cpu, "Nvidia Tegra X1+ SoC"));
+    assert(!strcmp(a.secondary_master, "emuMMC (partition)") && !strcmp(a.secondary_slave, "USB"));
+    assert(a.show_serial == 1 && !strcmp(a.extra[0], "Owner : Umar") && !strcmp(a.extra[3], "last") && a.extra[1][0] == 0);
+    /* 4. board_line / bios_id: composed from data, config wins, empty hides */
+    bsnx_info_defaults(&a);
+    snprintf(a.model_code, sizeof a.model_code, "HEG-001"); snprintf(a.soc_code, sizeof a.soc_code, "T210B01");
+    snprintf(a.build_date, sizeof a.build_date, "12/10/26"); snprintf(a.firmware, sizeof a.firmware, "23.5.0");
+    bsnx_compose_lines(&a);
+    assert(!strcmp(a.board_line, "Nintendo HEG-001 BIOS Revision 23.5.0"));
+    assert(!strcmp(a.bios_id, "12/10/26-T210B01-HEG001-23.5.0-00"));
+    bsnx_info_defaults(&a);
+    snprintf(a.model_code, sizeof a.model_code, "HEG-001"); snprintf(a.firmware, sizeof a.firmware, "23.5.0");
+    const char *t4 = "board_line = Mine\nbios_id =\n";
+    f = fmemopen((void *)t4, strlen(t4), "r");
+    p = bsnx_config_apply(f, &a, out, sizeof out, log, sizeof log); fclose(f);
+    bsnx_compose_lines(&a);
+    assert(p == 0 && !strcmp(a.board_line, "Mine") && a.bios_id[0] == 0);
+    bsnx_info_defaults(&a);
+    bsnx_compose_lines(&a);
+    assert(a.board_line[0] == 0 && a.bios_id[0] == 0);   /* no model data -> nothing drawn (keeps the classic look) */
+    puts("config_test OK");
+    return 0;
+}

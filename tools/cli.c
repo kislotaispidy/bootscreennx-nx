@@ -1,0 +1,51 @@
+/* Host-side test driver: renders with the same code the Switch app uses.
+ *   bsnx_cli [key=value ...] --rgba out.rgba --bmp out.bmp
+ * keys: cfw firmware emmc sd logo hold hold_key hold_timing bootloader memory year name holder */
+#include "../src/render.h"
+#include <stdlib.h>
+#include <string.h>
+static uint32_t fb[BSNX_W * BSNX_H];
+int main(int argc, char **argv) {
+    bsnx_info in; bsnx_info_defaults(&in);
+    const char *rgba = 0, *bmp = 0;
+    for (int a = 1; a < argc; a++) {
+        if (!strcmp(argv[a], "--rgba") && a + 1 < argc) { rgba = argv[++a]; continue; }
+        if (!strcmp(argv[a], "--bmp")  && a + 1 < argc) { bmp  = argv[++a]; continue; }
+        char *eq = strchr(argv[a], '='); if (!eq) return 2; *eq = 0; const char *k = argv[a], *v = eq + 1;
+        #define S(field) strncpy(in.field, v, sizeof in.field - 1)
+        if      (!strcmp(k, "cfw"))        { if (bsnx_apply_cfw_preset(&in, v)) return 3; }
+        else if (!strcmp(k, "firmware"))   S(firmware);
+        else if (!strcmp(k, "emmc"))       S(emmc);
+        else if (!strcmp(k, "sd"))         S(sd);
+        else if (!strcmp(k, "logo"))       { int l = bsnx_logo_from_name(v); if (l < 0) return 3; in.side_logo = l; }
+        else if (!strcmp(k, "hold"))       in.hold_enabled = atoi(v);
+        else if (!strcmp(k, "hold_key"))   S(hold_key);
+        else if (!strcmp(k, "hold_timing"))S(hold_timing);
+        else if (!strcmp(k, "bootloader")) S(bootloader);
+        else if (!strcmp(k, "memory"))     S(memory_test);
+        else if (!strcmp(k, "year"))       S(copyright_year);
+        else if (!strcmp(k, "name"))       S(cfw_name);
+        else if (!strcmp(k, "holder"))     S(copyright_holder);
+        else if (!strcmp(k, "version"))    S(cfw_version);
+        else if (!strcmp(k, "vga_logo"))   in.vga_logo = atoi(v);
+        else if (!strcmp(k, "color"))      in.text_color = 0xFF000000u | (uint32_t)strtoul(v, 0, 16);
+        else if (!strcmp(k, "model_code")) S(model_code);
+        else if (!strcmp(k, "soc_code"))   S(soc_code);
+        else if (!strcmp(k, "date"))       S(build_date);
+        else if (!strcmp(k, "board_line")) { S(board_line); in.board_line_set = 1; }
+        else if (!strcmp(k, "bios_id"))    { S(bios_id);    in.bios_id_set = 1; }
+        else if (!strcmp(k, "product"))    S(product);
+        else if (!strcmp(k, "cpu"))        S(cpu);
+        else if (!strcmp(k, "sec_master")) S(secondary_master);
+        else if (!strcmp(k, "sec_slave"))  S(secondary_slave);
+        else if (!strcmp(k, "serial"))     { S(serial); in.show_serial = 1; }
+        else if (!strcmp(k, "line1"))      S(extra[0]);
+        else if (!strcmp(k, "line2"))      S(extra[1]);
+        else return 4;
+    }
+    bsnx_compose_lines(&in);
+    bsnx_render(&in, fb);
+    if (rgba) { FILE *f = fopen(rgba, "wb"); for (int i = 0; i < BSNX_W * BSNX_H; i++) { uint32_t c = fb[i]; uint8_t p[4] = { c >> 16, c >> 8, c, 255 }; fwrite(p, 1, 4, f); } fclose(f); }
+    if (bmp)  { FILE *f = fopen(bmp, "wb"); if (bsnx_write_bootlogo_bmp(f, fb)) return 5; fclose(f); }
+    return 0;
+}

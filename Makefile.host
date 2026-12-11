@@ -1,0 +1,10 @@
+# Host build of the renderer + tests (PC only). The Switch build uses the main Makefile (devkitPro).
+bsnx_cli: tools/cli.c src/render.c src/render.h src/font437.h src/sprites.h
+	$(CC) -O2 -Wall -Wextra -o $@ tools/cli.c src/render.c
+config_test: tools/config_test.c src/config.c src/config.h src/render.c
+	$(CC) -O2 -Wall -Wextra -o $@ tools/config_test.c src/config.c src/render.c
+test: bsnx_cli config_test
+	./config_test
+	python3 test/compare.py
+clean:
+	rm -f bsnx_cli config_test
