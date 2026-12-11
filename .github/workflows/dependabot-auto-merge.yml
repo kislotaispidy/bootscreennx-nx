@@ -8,6 +8,7 @@ permissions:
   contents: write
   pull-requests: write
   checks: read
+  actions: write
 
 jobs:
   auto-merge:
@@ -28,3 +29,5 @@ jobs:
           done
           gh pr checks "$PR" --watch --fail-fast --interval 15
           gh pr merge "$PR" --squash --delete-branch
+          # GITHUB_TOKEN cannot trigger a push-run, so ask for a build on main explicitly
+          gh workflow run "Build NRO" --ref main
