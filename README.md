@@ -60,7 +60,7 @@ bootwait=3        # секунды показа бутлого; 0 = логоти
 только если автоопределение ошиблось.
 
 По умолчанию в строке копирайта стоит то, что положено выбранному CFW (для Atmosphère —
-`Copyright (C) 2026, Team ReSwitched`). Свой текст можно задать через `holder` и `year`.
+`Copyright (C) 2018, Team ReSwitched`). Свой текст можно задать через `holder` и `year`.
 
 **Только латиница.** Текст рисуется шрифтом CP437, кириллица в конфиге превратится в мусор.
 
@@ -90,8 +90,8 @@ bootwait=3        # секунды показа бутлого; 0 = логоти
   [HarryPeach/bootscreennx](https://github.com/HarryPeach/bootscreennx) →
   [D3fau4/bootscreennx](https://github.com/D3fau4/bootscreennx) →
   [KnivezOfficial/bootscreennx](https://github.com/KnivezOfficial/bootscreennx).
-- Шрифт Perfect DOS VGA 437 — VileR, [int10h.org](https://int10h.org/oldschool-pc-fonts/),
-  CC BY-SA 4.0.
+- Шрифт Perfect DOS VGA 437 — Zeh Fernando ([fatorcaos.com.br](http://www.fatorcaos.com.br)),
+  Freeware.
 - Спрайты (`symbols.png`) и вёрстка экрана — из bootscreennx.
 - hekate и Atmosphère — их авторам.
 

@@ -21,12 +21,11 @@
 - `test/reference/**` — файлы апстрима как есть (index.html, core.js, css, шрифт, jquery) —
   используются только для пиксельных тестов и в сборку `.nro` не попадают.
 
-## Perfect DOS VGA 437 — CC BY-SA 4.0
+## Perfect DOS VGA 437 — Freeware
 
-- Автор: VileR, https://int10h.org/oldschool-pc-fonts/
+- Автор: Zeh Fernando, http://www.fatorcaos.com.br (2002–2003).
 - `src/font437.h` — производное от шрифта (растр глифов).
 - `test/reference/assets/font/*` — файлы шрифта из апстрима.
-- Условия лицензии: указывать автора и распространять производные работы под той же лицензией.
 
 ## jQuery — MIT
 

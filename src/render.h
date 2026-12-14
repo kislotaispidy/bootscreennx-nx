@@ -18,7 +18,7 @@ typedef struct {
     char cfw_name[48];        /* "Atmosphere"                       (line 1, top-left) */
     char cfw_version[24];     /* "1.9.5" -> line 1 becomes "Atmosphere 1.9.5"; empty = not shown        */
     char copyright_holder[48];/* "Team ReSwitched"                   (line 2)           */
-    char copyright_year[8];   /* "2019"                                                  */
+    char copyright_year[8];   /* "2018"                                                  */
     char product[40];         /* "Nintendo Switch" / "... Lite" / "... OLED" -> "<product> (ver 8.0.1)" */
     char firmware[24];        /* "8.0.1"                                                 */
     char cpu[48];             /* "Nvidia Tegra X1 SoC"          -> "Main Processor : ..." */

@@ -21,7 +21,7 @@
 #define DEFAULT_OUT  "sdmc:/bootloader/bootlogo.bmp"
 
 #ifndef BSNX_VERSION            /* set from APP_VERSION in the Makefile */
-#define BSNX_VERSION "0.3.0"
+#define BSNX_VERSION "0.4.0"
 #endif
 
 static uint32_t g_fb[BSNX_W * BSNX_H];   /* 3.5 MB, lives in .bss */
@@ -71,17 +71,16 @@ static int probe_memory(bsnx_info *info, char *report, size_t rsz) {
     return 1;
 }
 
-/* Current year from the console clock (ignored if the clock is obviously unset). */
-static int probe_year(bsnx_info *info, char *report, size_t rsz) {
+/* Current date from the console clock for bios_id (ignored if the clock is obviously unset). */
+static int probe_date(bsnx_info *info, char *report, size_t rsz) {
     time_t t = time(NULL);
     struct tm *tm = localtime(&t);
     if (!tm) return 0;
     int year = tm->tm_year + 1900;
     if (year < 2017 || year > 2099) return 0;      /* Switch launched in 2017 */
-    snprintf(info->copyright_year, sizeof info->copyright_year, "%04d", year);
     snprintf(info->build_date, sizeof info->build_date, "%02u/%02u/%02u",
              (unsigned)(tm->tm_mon + 1) % 100u, (unsigned)tm->tm_mday % 100u, (unsigned)year % 100u);
-    rep(report, rsz, "  year          : %d\n", year);
+    rep(report, rsz, "  date          : %s\n", info->build_date);
     return 1;
 }
 
@@ -206,10 +205,10 @@ static void probe_system(bsnx_info *info, char *report, size_t rsz) {
         } else rep(report, rsz, "  SD card       : could not read (using %s)\n", info->sd);
     }
 
-    /* --- memory, year --- */
+    /* --- memory, date --- */
     snprintf(info->memory_test, sizeof info->memory_test, "4194304K OK");   /* fallback: 4 GiB, what nearly every Switch has */
     if (!probe_memory(info, report, rsz)) rep(report, rsz, "  memory        : could not read (using %s)\n", info->memory_test);
-    if (!probe_year(info, report, rsz))   rep(report, rsz, "  year          : clock not set (using %s)\n", info->copyright_year);
+    if (!probe_date(info, report, rsz))   rep(report, rsz, "  date          : clock not set\n");
 
     /* --- CFW --- */
     const char *cfw = "atmosphere";

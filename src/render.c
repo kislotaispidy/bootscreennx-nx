@@ -15,7 +15,7 @@ static void sset(char *dst, size_t n, const char *src) { strncpy(dst, src, n - 1
 void bsnx_info_defaults(bsnx_info *i) {
     memset(i, 0, sizeof *i);
     bsnx_apply_cfw_preset(i, "atmosphere");
-    sset(i->copyright_year, sizeof i->copyright_year, "2019");
+    sset(i->copyright_year, sizeof i->copyright_year, "2018");
     sset(i->product,     sizeof i->product,     "Nintendo Switch");
     sset(i->cpu,         sizeof i->cpu,         "Nvidia Tegra X1 SoC");
     sset(i->secondary_master, sizeof i->secondary_master, "None");
@@ -65,6 +65,7 @@ int bsnx_apply_cfw_preset(bsnx_info *i, const char *cfw) {
     else return -1;
     sset(i->cfw_name, sizeof i->cfw_name, name);
     sset(i->copyright_holder, sizeof i->copyright_holder, holder);
+    if (strcmp(cfw, "atmosphere") != 0) i->cfw_version[0] = 0;
     return 0;
 }
 
@@ -181,9 +182,16 @@ void bsnx_render(const bsnx_info *in, uint32_t *fb) {
 
     {   /* optional extra lines: serial number, then the free lines from config */
         int y = 512;
-        if (in->show_serial && in->serial[0]) { draw_textf(fb, 32, y, "Serial Number     :   ", in->serial, ""); y += 32; }
-        for (int k = 0; k < 4; k++)
-            if (in->extra[k][0]) { draw_text(fb, in->extra[k], 32, y); y += 32; }
+        int max_y = (in->hold_enabled && in->bios_id[0]) ? BSNX_H - 72
+                  : (in->hold_enabled || in->bios_id[0]) ? BSNX_H - 40
+                  : BSNX_H;
+        if (in->show_serial && in->serial[0] && y + 32 <= max_y) {
+            draw_textf(fb, 32, y, "Serial Number     :   ", in->serial, "");
+            y += 32;
+        }
+        for (int k = 0; k < 4; k++) {
+            if (in->extra[k][0] && y + 32 <= max_y) { draw_text(fb, in->extra[k], 32, y); y += 32; }
+        }
     }
 
     /* bottom: Hold line (at y=680 like the web tool; one row higher when the Award-style ID line is shown below it) */

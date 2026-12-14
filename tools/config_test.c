@@ -57,6 +57,13 @@ int main(void) {
     bsnx_info_defaults(&a);
     bsnx_compose_lines(&a);
     assert(a.board_line[0] == 0 && a.bios_id[0] == 0);   /* no model data -> nothing drawn (keeps the classic look) */
+    /* 5. Switching CFW away from atmosphere clears a probed cfw_version */
+    bsnx_info_defaults(&a);
+    snprintf(a.cfw_version, sizeof a.cfw_version, "1.12.2");
+    bsnx_apply_cfw_preset(&a, "atmosphere");
+    assert(!strcmp(a.cfw_version, "1.12.2"));
+    bsnx_apply_cfw_preset(&a, "sxos");
+    assert(a.cfw_version[0] == 0);
     puts("config_test OK");
     return 0;
 }

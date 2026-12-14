@@ -16,7 +16,7 @@ CASES = {
 }
 bad = 0
 for name, args in CASES.items():
-    subprocess.run([CLI, 'color=808080', 'vga_logo=0', *args, '--rgba', f'/tmp/{name}.rgba', '--bmp', f'/tmp/{name}.bmp'], check=True)
+    subprocess.run([CLI, 'color=808080', 'vga_logo=0', 'year=2019', *args, '--rgba', f'/tmp/{name}.rgba', '--bmp', f'/tmp/{name}.bmp'], check=True)
     mine = np.fromfile(f'/tmp/{name}.rgba', np.uint8).reshape(720, 1280, 4)
     ref  = np.array(Image.open(f'{REF}/{name}.png').convert('RGBA'))
     diff = (mine != ref).any(axis=2)
