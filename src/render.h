@@ -1,7 +1,8 @@
 /*
- * bootscreennx-nx : pure-C renderer (no libnx / no libc beyond stdio+string).
- * Draws the same "old school BIOS" screen as the bootscreennx web generator
- * (assets/js/core.js) and writes it as a Hekate bootlogo (32-bit BMP, rotated 90 deg CCW).
+ * bootscreen-vga-hekate : pure-C renderer (no libnx / no libc beyond stdio+string).
+ * C port of the bootscreennx web generator (KnivezOfficial/bootscreennx, MIT):
+ * draws the same "old school BIOS" screen as its assets/js/core.js and writes it
+ * as a Hekate bootlogo (32-bit BMP, rotated 90 deg CCW).
  */
 #pragma once
 #include <stdint.h>

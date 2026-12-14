@@ -21,10 +21,10 @@ jobs:
 
       - name: Put the file where it belongs on the SD card
         run: |
-          mkdir -p out/switch/bootscreennx
-          cp bootscreennx.nro out/switch/bootscreennx/
+          mkdir -p out/switch/bootscreen-vga-hekate
+          cp bootscreen-vga-hekate.nro out/switch/bootscreen-vga-hekate/
 
       - uses: actions/upload-artifact@v7
         with:
-          name: bootscreennx
+          name: bootscreen-vga-hekate
           path: out

@@ -31,7 +31,6 @@ void bsnx_info_defaults(bsnx_info *i) {
     sset(i->bootloader,  sizeof i->bootloader,  "Hekate");
     i->text_color = VGA_LIGHT_GRAY;
     i->vga_logo = 1;
-    sset(i->copyright_holder, sizeof i->copyright_holder, "vystoria");
 }
 
 void bsnx_compose_lines(bsnx_info *i) {

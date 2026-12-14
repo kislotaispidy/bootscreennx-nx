@@ -1,15 +1,21 @@
-# bootscreennx-nx
+# bootscreen-vga-hekate
 
 Бутлого для hekate в стиле старого BIOS. Приложение для Switch само читает с консоли модель,
 версию прошивки, размер внутренней памяти и SD, версию Atmosphère и тип emuMMC — и рисует
 экран, который hekate показывает при загрузке. Результат пишется в `sd:/bootloader/bootlogo.bmp`.
 
+> **Основа — не моя.** Это C-порт веб-генератора
+> [bootscreennx](https://github.com/KnivezOfficial/bootscreennx): экран, логотипы, шрифт и
+> порядок отрисовки взяты оттуда, а `src/render.c` — перевод его `assets/js/core.js` на C.
+> Оригинал сделали Sebastián Contreras и Harry Peach, код под MIT.
+> Что именно и под какими лицензиями взято — в [THIRD_PARTY.md](THIRD_PARTY.md).
+
 ![preview](preview.png)
 
 ## Установка
 
-1. Скачай `bootscreennx.nro` из **Releases** (или собери сам — см. ниже).
-2. Положи в `sd:/switch/bootscreennx/bootscreennx.nro`.
+1. Скачай `bootscreen-vga-hekate.nro` из **Releases** (или собери сам — см. ниже).
+2. Положи в `sd:/switch/bootscreen-vga-hekate/bootscreen-vga-hekate.nro`.
 3. Запусти из hbmenu (лучше из emuMMC — тогда прочитается прошивка именно emuMMC).
 4. Нажми **A**. Старый `bootlogo.bmp` один раз сохранится как `bootlogo.bmp.bak`, новый
    запишется на его место.
@@ -17,6 +23,10 @@
 
 После обновления прошивки просто запусти приложение ещё раз. Если картинка не показывается —
 верни `bootlogo.bmp.bak` на место `bootlogo.bmp`.
+
+Если раньше стояла версия `bootscreennx-nx`, конфиг переехал: старый
+`sd:/config/bootscreennx/config.ini` больше не читается, настройки нужно перенести в новый файл
+(см. ниже) или задать заново.
 
 ## Чтобы логотип было видно
 
@@ -44,10 +54,13 @@ bootwait=3        # секунды показа бутлого; 0 = логоти
 
 ## Настройки
 
-При первом запуске создаётся `sd:/config/bootscreennx/config.ini` с подсказками: cfw, год,
-логотип справа, строка «Hold VOL DOWN...», свои строки `line1`…`line4`, серийный номер,
+При первом запуске создаётся `sd:/config/bootscreen-vga-hekate/config.ini` с подсказками: cfw,
+год, логотип справа, строка «Hold VOL DOWN...», свои строки `line1`…`line4`, серийный номер,
 выходной файл. Всё, что можно, определяется автоматически; `firmware`, `emmc`, `sd` нужны
 только если автоопределение ошиблось.
+
+По умолчанию в строке копирайта стоит то, что положено выбранному CFW (для Atmosphère —
+`Copyright (C) 2026, Team ReSwitched`). Свой текст можно задать через `holder` и `year`.
 
 **Только латиница.** Текст рисуется шрифтом CP437, кириллица в конфиге превратится в мусор.
 
@@ -70,8 +83,16 @@ bootwait=3        # секунды показа бутлого; 0 = логоти
 
 ## Credits
 
-- Шрифт Perfect DOS VGA 437 — VileR, [int10h.org](https://int10h.org/oldschool-pc-fonts/), CC BY-SA 4.0.
-- Экран и логотипы — старый BIOS и сайт bootscreennx.
+- [bootscreennx](https://github.com/KnivezOfficial/bootscreennx) — веб-генератор, с которого
+  сделан этот порт. Авторы: Harry Peach, Sebastián Contreras, MIT (2019).
+  Цепочка проектов:
+  [sebascontre/bootscreen3ds](https://github.com/sebascontre/bootscreen3ds) →
+  [HarryPeach/bootscreennx](https://github.com/HarryPeach/bootscreennx) →
+  [D3fau4/bootscreennx](https://github.com/D3fau4/bootscreennx) →
+  [KnivezOfficial/bootscreennx](https://github.com/KnivezOfficial/bootscreennx).
+- Шрифт Perfect DOS VGA 437 — VileR, [int10h.org](https://int10h.org/oldschool-pc-fonts/),
+  CC BY-SA 4.0.
+- Спрайты (`symbols.png`) и вёрстка экрана — из bootscreennx.
 - hekate и Atmosphère — их авторам.
 
 Фан-проект, не связан с Nintendo и EPA. Используй на свой страх и риск.

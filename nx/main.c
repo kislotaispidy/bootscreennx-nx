@@ -1,5 +1,6 @@
 /*
- * bootscreennx-nx - Switch homebrew (libnx).
+ * bootscreen-vga-hekate - Switch homebrew (libnx).
+ * C port of the bootscreennx web generator (KnivezOfficial/bootscreennx, MIT).
  * Reads everything it can from the console (model, firmware, real eMMC / SD size, RAM, Atmosphere version,
  * emuMMC type, clock), renders the old-school BIOS screen and writes it as a Hekate bootlogo.
  */
@@ -15,7 +16,7 @@
 #include "render.h"
 #include "config.h"
 
-#define CONFIG_DIR   "sdmc:/config/bootscreennx"
+#define CONFIG_DIR   "sdmc:/config/bootscreen-vga-hekate"
 #define CONFIG_PATH  CONFIG_DIR "/config.ini"
 #define DEFAULT_OUT  "sdmc:/bootloader/bootlogo.bmp"
 
@@ -216,7 +217,6 @@ static void probe_system(bsnx_info *info, char *report, size_t rsz) {
     else if (dir_exists("sdmc:/ReiNX")) cfw = "reinx";
     else if (dir_exists("sdmc:/sxos"))  cfw = "sxos";
     bsnx_apply_cfw_preset(info, cfw);
-    snprintf(info->copyright_holder, sizeof info->copyright_holder, "vystoria");   /* the project's own name instead of the preset's */
     if (is_ams) snprintf(info->cfw_version, sizeof info->cfw_version, "%s", amsver);
     rep(report, rsz, "  CFW           : %s%s%s\n", info->cfw_name, is_ams ? " " : "", is_ams ? amsver : "");
 
@@ -302,7 +302,7 @@ int main(int argc, char **argv) {
     int done = 0;
     while (appletMainLoop() && !done) {
         consoleClear();
-        printf("bootscreennx-nx " BSNX_VERSION "\n\n");
+        printf("bootscreen-vga-hekate " BSNX_VERSION "\n\n");
         printf("Detected from this console:\n%s\n", report);
         printf("Will draw:\n  %s%s%s / Copyright (C) %s, %s\n  %s (ver %s) / %s\n  memory %s, internal %s, SD %s, secondary: %s\n  board: %s\n  id   : %s\n  output: %s\n",
                info.cfw_name, info.cfw_version[0] ? " " : "", info.cfw_version, info.copyright_year, info.copyright_holder,

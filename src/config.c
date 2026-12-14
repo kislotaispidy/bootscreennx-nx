@@ -3,13 +3,13 @@
 #include <ctype.h>
 
 const char BSNX_DEFAULT_CONFIG[] =
-"# bootscreennx config. Lines starting with # are ignored. Remove the # to use a line.\n"
+"# bootscreen-vga-hekate config. Lines starting with # are ignored. Remove the # to use a line.\n"
 "# Firmware version, memory, year, internal storage and SD size are read from the console automatically.\n"
 "# Put 'cfw' first: it sets the name + copyright text, later lines can still override them.\n"
 "\n"
 "# cfw = atmosphere        (atmosphere | reinx | rajnx | sxos)\n"
 "# name = Atmosphere\n"
-"# holder = vystoria\n"
+"# holder = Team ReSwitched\n"
 "# year = 2026             (default: current year from the console clock)\n"
 "# version =               (Atmosphere version is shown after the name; set a text here to change it, leave empty to hide)\n"
 "# product = Nintendo Switch   (default: Nintendo Switch / Lite / OLED, from the console)\n"
