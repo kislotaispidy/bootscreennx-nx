@@ -21,7 +21,7 @@
 #define DEFAULT_OUT  "sdmc:/bootloader/bootlogo.bmp"
 
 #ifndef BSNX_VERSION            /* set from APP_VERSION in the Makefile */
-#define BSNX_VERSION "0.4.0"
+#define BSNX_VERSION "1.0.0"
 #endif
 
 static uint32_t g_fb[BSNX_W * BSNX_H];   /* 3.5 MB, lives in .bss */
