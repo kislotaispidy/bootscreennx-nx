@@ -1,98 +1,25 @@
 # bootscreen-vga-hekate
 
-Бутлого для hekate в стиле старого BIOS. Приложение для Switch само читает с консоли модель,
-версию прошивки, размер внутренней памяти и SD, версию Atmosphère и тип emuMMC — и рисует
-экран, который hekate показывает при загрузке. Результат пишется в `sd:/bootloader/bootlogo.bmp`.
-
-> **Основа — не моя.** Это C-порт веб-генератора
-> [bootscreennx](https://github.com/KnivezOfficial/bootscreennx): экран, логотипы, шрифт и
-> порядок отрисовки взяты оттуда, а `src/render.c` — перевод его `assets/js/core.js` на C.
-> Оригинал сделали Sebastián Contreras и Harry Peach, код под MIT.
-> Что именно и под какими лицензиями взято — в [THIRD_PARTY.md](THIRD_PARTY.md).
+Генератор `sd:/bootloader/bootlogo.bmp` для hekate в стиле старого BIOS. Читает модель, прошивку, память, SD, версию Atmosphère и emuMMC прямо с консоли.
 
 ![preview](preview.png)
 
 ## Установка
 
-1. Скачай `bootscreen-vga-hekate.nro` из **Releases** (или собери сам — см. ниже).
+1. Скачай `bootscreen-vga-hekate.nro` из **Releases**.
 2. Положи в `sd:/switch/bootscreen-vga-hekate/bootscreen-vga-hekate.nro`.
-3. Запусти из hbmenu (лучше из emuMMC — тогда прочитается прошивка именно emuMMC).
-4. Нажми **A**. Старый `bootlogo.bmp` один раз сохранится как `bootlogo.bmp.bak`, новый
-   запишется на его место.
-5. Перезагрузи консоль — hekate покажет новый экран.
+3. Запусти из hbmenu (из emuMMC, если нужна версия прошивки emuMMC) и нажми **A**. Старый `bootlogo.bmp` один раз сохранится в `bootlogo.bmp.bak`.
 
-После обновления прошивки просто запусти приложение ещё раз. Если картинка не показывается —
-верни `bootlogo.bmp.bak` на место `bootlogo.bmp`.
-
-Если раньше стояла версия `bootscreennx-nx`, конфиг переехал: старый
-`sd:/config/bootscreennx/config.ini` больше не читается, настройки нужно перенести в новый файл
-(см. ниже) или задать заново.
-
-## Чтобы логотип было видно
-
-hekate держит `bootlogo.bmp` на экране ровно столько, сколько ждёт в `bootwait` секунд. Если
-стоит 0 — логотип отключается совсем, если автозапуск не настроен — сначала будет меню hekate.
-
-В hekate (Nyx):
-
-1. **Options → Auto Boot** → выбери пункт с emuMMC (обычно `Atmosphere (emuMMC)` / `Atmo EMU`),
-   затем **Save Options**. Меню hekate при загрузке больше не показывается.
-2. **Options → Boot time delay** → поставь **3** (можно больше, максимум 20), **Save Options**.
-   Столько секунд будет висеть логотип, потом начнётся автозапуск.
-3. Если понадобилось меню — держи **VOL-** с момента инжекта, hekate его откроет.
-
-То же самое руками в `sd:/bootloader/hekate_ipl.ini`:
-
-```ini
-[config]
-autoboot=1        # номер пункта из меню Launch (id=...), 0 = выключить автозапуск
-bootwait=3        # секунды показа бутлого; 0 = логотип не показывается вообще
-```
-
-`autoboot` — это номер пункта, а не «emuMMC». Чтобы автозапуск шёл именно в виртуальную систему,
-в самом пункте должно быть `emummcforce=1` (или `emummc_force_disable=1` для sysMMC).
+Чтобы hekate показывал логотип, в **Options** включи **Auto Boot** и поставь **Boot time delay** (например, `3` сек).
 
 ## Настройки
 
-При первом запуске создаётся `sd:/config/bootscreen-vga-hekate/config.ini` с подсказками: cfw,
-год, логотип справа, строка «Hold VOL DOWN...», свои строки `line1`…`line4`, серийный номер,
-выходной файл. Всё, что можно, определяется автоматически; `firmware`, `emmc`, `sd` нужны
-только если автоопределение ошиблось.
-
-По умолчанию в строке копирайта стоит то, что положено выбранному CFW (для Atmosphère —
-`Copyright (C) 2018, Team ReSwitched`). Свой текст можно задать через `holder` и `year`.
-
-**Только латиница.** Текст рисуется шрифтом CP437, кириллица в конфиге превратится в мусор.
+При первом запуске создаётся `sd:/config/bootscreen-vga-hekate/config.ini` (только латиница).
 
 ## Сборка
 
-Нужен [devkitPro](https://devkitpro.org/wiki/Getting_Started) с `switch-dev`:
+Нужен [devkitPro](https://devkitpro.org/wiki/Getting_Started) (`switch-dev`): `make` / `make clean`.
 
-    make
-    make clean
+---
 
-Если не хочется ставить devkitPro — форкни репозиторий, GitHub Actions соберёт `.nro` сам
-(вкладка Actions → последний запуск → Artifacts).
-
-## Тесты (по желанию)
-
-    make -f Makefile.host test      # нужны gcc, python3 и playwright + chromium
-
-`src/` — чистый C (рендер, BMP, конфиг), `nx/main.c` — часть на libnx. `tools/gen_assets.py`
-пересобирает `font437.h` и `sprites.h` из шрифта и `symbols.png`.
-
-## Credits
-
-- [bootscreennx](https://github.com/KnivezOfficial/bootscreennx) — веб-генератор, с которого
-  сделан этот порт. Авторы: Harry Peach, Sebastián Contreras, MIT (2019).
-  Цепочка проектов:
-  [sebascontre/bootscreen3ds](https://github.com/sebascontre/bootscreen3ds) →
-  [HarryPeach/bootscreennx](https://github.com/HarryPeach/bootscreennx) →
-  [D3fau4/bootscreennx](https://github.com/D3fau4/bootscreennx) →
-  [KnivezOfficial/bootscreennx](https://github.com/KnivezOfficial/bootscreennx).
-- Шрифт Perfect DOS VGA 437 — Zeh Fernando ([fatorcaos.com.br](http://www.fatorcaos.com.br)),
-  Freeware.
-- Спрайты (`symbols.png`) и вёрстка экрана — из bootscreennx.
-- hekate и Atmosphère — их авторам.
-
-Фан-проект, не связан с Nintendo и EPA. Используй на свой страх и риск.
+C-порт [bootscreennx](https://github.com/KnivezOfficial/bootscreennx) (MIT). Сторонние компоненты и лицензии — в [THIRD_PARTY.md](THIRD_PARTY.md).
